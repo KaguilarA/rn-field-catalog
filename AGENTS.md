@@ -15,3 +15,7 @@ The owner requires the architecture used in `megaphone-react-native`, adapted to
 - These demos currently have one feature screen and native modals. If real route navigation is added, use Expo Router with non-route code outside its route directory.
 - Run `npm run check`, `npm run format:check`, `npm run export:native` and `npm run export:web`. Distinguish packaged native JavaScript from APK/IPA builds and real-device verification. Lazy imports do not establish a measured native release size/performance improvement.
 - Update the README and `docs/ARCHITECTURE.md` when responsibilities or contracts change.
+
+## Documentation scaffold
+
+Preserve docs/README.md as the documentation index, CLAUDE.md as a reference to this file, and readme.md files in source layers and resource/feature modules. Update their responsibility and file links when moving code. Keep setup, data, integration, testing and decision guides consistent with implementation; do not label planned work as verified. Check relative Markdown links and never invent release, security or device-test claims.

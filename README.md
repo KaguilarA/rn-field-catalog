@@ -107,3 +107,10 @@ npm run export:web
 ```
 
 La pantalla se evalúa mediante un import dinámico a nivel de módulo. Las funcionalidades con diálogos opcionales cargan esos módulos al abrirlos. La carga diferida no acredita una reducción de tamaño o tiempos en builds nativos de release; esas cifras requieren medición en dispositivo.
+
+## Documentación y mantenimiento
+
+- [Índice de documentación](docs/README.md): ejecución, arquitectura, datos, decisiones, integración, pruebas y entrevista.
+- [Mapa del código y README por capa](src/readme.md).
+- [Contribuir](CONTRIBUTING.md), [seguridad](SECURITY.md) e [historial](CHANGELOG.md).
+- [AGENTS.md](AGENTS.md) define las reglas del propietario; [CLAUDE.md](CLAUDE.md) referencia las mismas instrucciones.
