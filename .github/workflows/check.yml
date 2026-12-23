@@ -1,4 +1,4 @@
-name: Validate app
+name: Validate native feature architecture
 on: [push, pull_request]
 permissions:
   contents: read
@@ -13,4 +13,6 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check
-      - run: npx expo export --platform web
+      - run: npm run format:check
+      - run: npm run export:native
+      - run: npm run export:web

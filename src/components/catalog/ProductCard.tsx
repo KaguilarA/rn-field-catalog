@@ -1,26 +1,20 @@
-import { memo, useState } from "react";
-import { Image, Pressable, Text, View } from "react-native";
-import type { Product } from "../domain/product";
-import { styles } from "../ui/components";
-import { colors } from "../ui/theme";
+import type { ProductCardProps } from '../../contracts/catalog/product-card-props.ts';
+import { memo, useState } from 'react';
+import { Image, Pressable, Text, View } from 'react-native';
+import { styles } from '../../styles/common.styles.ts';
+import { colors } from '../../config/theme.ts';
 
-export const ProductCard = memo(function ProductCard({
-  product,
-  open,
-}: {
-  product: Product;
-  open: (p: Product) => void;
-}) {
+/**
+ * Render one catalog product and forward selection to the owning feature.
+ */
+export const ProductCard = memo(function ProductCard({ product, open }: ProductCardProps) {
   const [imageError, setImageError] = useState(false);
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`Ver ${product.title}`}
       onPress={() => open(product)}
-      style={({ pressed }) => [
-        styles.card,
-        { flexDirection: "row", opacity: pressed ? 0.7 : 1 },
-      ]}
+      style={({ pressed }) => [styles.card, { flexDirection: 'row', opacity: pressed ? 0.7 : 1 }]}
     >
       {product.thumbnail && !imageError ? (
         <Image
@@ -42,8 +36,8 @@ export const ProductCard = memo(function ProductCard({
             height: 100,
             borderRadius: 16,
             backgroundColor: colors.soft,
-            alignItems: "center",
-            justifyContent: "center",
+            alignItems: 'center',
+            justifyContent: 'center',
           }}
         >
           <Text style={{ fontSize: 36, color: colors.accent }}>◇</Text>
@@ -55,7 +49,7 @@ export const ProductCard = memo(function ProductCard({
           {product.title}
         </Text>
         <Text style={styles.body}>
-          ${product.price.toFixed(2)} USD{" "}
+          ${product.price.toFixed(2)} USD{' '}
           <Text style={styles.muted}> · ★ {product.rating.toFixed(1)}</Text>
         </Text>
       </View>

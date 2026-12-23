@@ -1,25 +1,20 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { fetchProducts, getDemoPage } from "../data/products";
-import { mergeProducts, type Product } from "../domain/product";
+import type { Snapshot } from '../../contracts/catalog/catalog-snapshot.ts';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { fetchProducts } from '../../api/catalog/products.api.ts';
+import { getDemoPage } from '../../services/catalog/demo-catalog.service.ts';
+import { mergeProducts } from '../../services/catalog/product.service.ts';
 
-type Phase = "idle" | "loading" | "refreshing" | "more";
-type Snapshot = {
-  key: string;
-  items: Product[];
-  total: number;
-  phase: Phase;
-  error: string;
-  hasMore: boolean;
-};
-
+/**
+ * Coordinate paginated catalog requests, cancellation and stale-response protection.
+ */
 export function useCatalog(query: string, demo: boolean) {
   const key = JSON.stringify([query, demo]);
   const [snapshot, setSnapshot] = useState<Snapshot>({
-    key: "",
+    key: '',
     items: [],
     total: 0,
-    phase: "loading",
-    error: "",
+    phase: 'loading',
+    error: '',
     hasMore: false,
   });
   const request = useRef<AbortController | null>(null);
@@ -29,14 +24,14 @@ export function useCatalog(query: string, demo: boolean) {
   const version = useRef(0);
 
   const load = useCallback(
-    async (kind: "loading" | "refreshing" | "more") => {
-      if (kind === "more" && (busy.current || endReached.current)) return;
+    async (kind: 'loading' | 'refreshing' | 'more') => {
+      if (kind === 'more' && (busy.current || endReached.current)) return;
       request.current?.abort();
       const controller = new AbortController();
       const id = ++version.current;
       request.current = controller;
       busy.current = true;
-      const skip = kind === "more" ? offset.current : 0;
+      const skip = kind === 'more' ? offset.current : 0;
       let timedOut = false;
       const timeout = setTimeout(() => {
         timedOut = true;
@@ -48,34 +43,30 @@ export function useCatalog(query: string, demo: boolean) {
           : fetchProducts(query, skip, controller.signal));
         if (version.current !== id || controller.signal.aborted) return;
         offset.current = skip + page.products.length;
-        endReached.current =
-          page.products.length === 0 || offset.current >= page.total;
+        endReached.current = page.products.length === 0 || offset.current >= page.total;
         setSnapshot((previous) => ({
           key,
           items:
-            kind === "more" && previous.key === key
+            kind === 'more' && previous.key === key
               ? mergeProducts(previous.items, page.products)
               : page.products,
           total: page.total,
-          phase: "idle",
-          error: "",
+          phase: 'idle',
+          error: '',
           hasMore: !endReached.current,
         }));
       } catch (err) {
-        if (
-          version.current === id &&
-          (!controller.signal.aborted || timedOut)
-        ) {
+        if (version.current === id && (!controller.signal.aborted || timedOut)) {
           const error = timedOut
-            ? "La solicitud tardó demasiado. Vuelve a intentar."
+            ? 'La solicitud tardó demasiado. Vuelve a intentar.'
             : err instanceof Error
               ? err.message
-              : "No se pudo conectar.";
+              : 'No se pudo conectar.';
           setSnapshot((previous) => ({
             key,
             items: previous.key === key ? previous.items : [],
             total: previous.key === key ? previous.total : 0,
-            phase: "idle",
+            phase: 'idle',
             error,
             hasMore: !endReached.current,
           }));
@@ -91,7 +82,7 @@ export function useCatalog(query: string, demo: boolean) {
   useEffect(() => {
     offset.current = 0;
     endReached.current = false;
-    void load("loading");
+    void load('loading');
     const controller = request.current;
     return () => controller?.abort();
   }, [load]);
@@ -104,22 +95,22 @@ export function useCatalog(query: string, demo: boolean) {
           key,
           items: [],
           total: 0,
-          phase: "loading",
-          error: "",
+          phase: 'loading',
+          error: '',
           hasMore: false,
         };
   function refresh() {
     setSnapshot((previous) => ({
       ...previous,
-      phase: "refreshing",
-      error: "",
+      phase: 'refreshing',
+      error: '',
     }));
-    return load("refreshing");
+    return load('refreshing');
   }
   function more() {
     if (busy.current || endReached.current) return;
-    setSnapshot((previous) => ({ ...previous, phase: "more" }));
-    return load("more");
+    setSnapshot((previous) => ({ ...previous, phase: 'more' }));
+    return load('more');
   }
   return { ...current, refresh, more };
 }
